@@ -4,6 +4,27 @@
 
 Diese unabhängige Integration empfängt Wetterdaten per HTTP POST im Heimnetz. Home Assistant legt 25 Sensoren an und kann das Upload-Ziel der Station über TCP konfigurieren. Die Integration kann neben AWEKAS verwendet werden.
 
+## Warum zeigt WSLink die Home-Assistant-Funktion nicht an?
+
+**Diese Integration nutzt eine bislang undokumentierte Funktion der Wetterstation.** Bei der getesteten Bresser-Station vom Typ `001B` zeigt die Android-App WSLink 2.1.25 im Wetterserver-Menü keinen Eintrag für Home Assistant an. Im App-Code gibt es jedoch bereits eine eigene Seite mit dem Titel „Home Assistant“ und Befehle für ein separates Upload-Ziel.
+
+Die Station selbst unterstützt diese Befehle. Im Test mit der Diagnose-App Wetterprobe ließ sich die zunächst leere Konfiguration auslesen, aktivieren und durch erneutes Auslesen bestätigen. Anschließend sendete die Station unter der Modellkennung `HA100` Wetterdaten als JSON per HTTP POST an den lokalen Testempfänger. Die Zeitstempel der fünf aufgezeichneten Pakete lagen jeweils zwölf Sekunden auseinander. Einzelne Sensoren können ihre Messwerte seltener aktualisieren.
+
+Warum der Menüpunkt fehlt, ist offen. **Möglicherweise bereitet Bresser eine offizielle Home-Assistant-Anbindung vor.** Eine Ankündigung oder Zusage des Herstellers ist uns dazu nicht bekannt. Dieses Projekt ist unabhängig. Andere Modelle und Firmwareversionen können sich anders verhalten, und ein Firmwareupdate kann die Funktion verändern.
+
+## Welche Vorteile hat der direkte Upload gegenüber einem Proxy?
+
+Das [WSLink-Proxy-Add-on](https://github.com/schizza/wslink-addon) nimmt HTTPS-Anfragen der Station entgegen und leitet sie per HTTP an eine passende Integration in Home Assistant weiter. Beim direkten HA100-Upload empfängt Home Assistant die JSON-Daten selbst. Beide Wege können vollständig im Heimnetz laufen.
+
+| Bereich | Mit WSLink-Proxy | Mit Bresser WSLink Local |
+|---|---|---|
+| Betrieb | Proxy-Add-on und empfangende Integration verwalten | Eine Integration empfängt die Daten und stellt 25 Sensoren bereit. Das zusätzliche Add-on und dessen Zertifikat entfallen. |
+| Einrichtung | Das reguläre Upload-Ziel in WSLink auf den Proxy richten | Home Assistant erzeugt den Webhook-Pfad, überträgt das Ziel auf Knopfdruck und prüft die gespeicherten Werte. |
+| Bestehender Wetterserver | Der Proxy belegt das dafür verwendete Serverziel. | Die Integration ändert nur das separate HA-Ziel. Ob beide Uploads parallel laufen, sollte am eigenen Gerät geprüft werden. |
+| Rückkehr | Das vorherige Ziel bei Bedarf manuell eintragen | Die Integration sichert die ursprüngliche HA-Konfiguration und kann sie auf Knopfdruck wiederherstellen. |
+
+**Wann lohnt es sich, den Proxy zu behalten?** Beim direkten Upload überträgt die Station Messwerte und Gerätekennungen unverschlüsselt. Wer HTTPS zwischen Station und Empfänger benötigt, Home Assistant ausschließlich über HTTPS betreibt oder eine Station ohne HA100-Unterstützung hat, sollte die bestehende Proxy-Lösung beibehalten. Für einen Wechsel empfiehlt sich ein [schrittweiser Test](#umstieg-und-rückkehr).
+
 ## Installation über HACS
 
 1. [Repository in HACS öffnen](https://my.home-assistant.io/redirect/hacs_repository/?owner=xpertsavenue&repository=ha_bresser_wslink&category=integration) oder unter HACS → ⋮ → Benutzerdefinierte Repositories die Adresse `https://github.com/xpertsavenue/ha_bresser_wslink` als Integration hinzufügen.
@@ -12,7 +33,7 @@ Diese unabhängige Integration empfängt Wetterdaten per HTTP POST im Heimnetz. 
 
 ## Kompatibilität
 
-Lokale Custom Integration für Home Assistant ab 2024.12. Getestet mit Core 2024.12.5, simulierten TCP-Antworten und fünf aufgezeichneten HA100-Paketen eines Geräts vom Typ 001B. Andere Firmwarestände und der Betrieb an echter Hardware sind ungeprüft.
+Lokale Custom Integration für Home Assistant ab 2024.12. Getestet mit Core 2024.12.5, simulierten TCP-Antworten und fünf aufgezeichneten HA100-Paketen eines Geräts vom Typ 001B. Der vollständige Betrieb dieser Integration mit einer realen Station wurde noch nicht verifiziert.
 
 ## Voraussetzungen
 
