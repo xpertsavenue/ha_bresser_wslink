@@ -18,7 +18,8 @@
           "host": "Station",
           "receiver": "Home Assistant IPv4",
           "port": "HTTP-Port",
-          "interval": "Intervall in Sekunden"
+          "interval": "Intervall in Sekunden",
+          "manual": "Nur gespeichertes Ziel und privaten Webhook-Pfad anzeigen"
         }
       },
       "review": {
@@ -27,6 +28,10 @@
         "data": {
           "accept": "Aktuelle Einstellungen als Vergleich übernehmen"
         }
+      },
+      "manual": {
+        "title": "Manuelle Einrichtung",
+        "description": "Gespeichertes Home-Assistant-Ziel **{endpoint}** · {seconds} s. Änderungen am Formular werden ignoriert. In Wetterprobe den HA-Upload aktivieren und diesen privaten Pfad exakt übernehmen. Keine Screenshots teilen.\\n\\n`{path}`"
       }
     },
     "error": {
@@ -151,7 +156,10 @@
       "message": "Station hat die Upload-Einstellungen abgelehnt."
     },
     "readback": {
-      "message": "Die nach dem Schreiben gelesenen Werte weichen vom gewünschten Ziel ab."
+      "message": "Port {actual}, erwartet {desired}. Abweichende Felder nach drei Leseversuchen: {fields}."
+    },
+    "busy": {
+      "message": "Station belegt. WSLink und Wetterprobe schließen und später erneut versuchen."
     }
   }
 }

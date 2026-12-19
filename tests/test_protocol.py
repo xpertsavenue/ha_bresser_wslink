@@ -2,7 +2,7 @@ import importlib.util
 import json
 from pathlib import Path
 import unittest
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 spec = importlib.util.spec_from_file_location(
     "protocol", Path(__file__).resolve().parents[1] / "custom_components/bresser_wslink/protocol.py"
@@ -15,6 +15,9 @@ TARGET = p.target(dict(receiver="192.168.1.20", token="a"*18, port=8123, interva
 
 
 class TestProtocol(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.enterContext(patch.object(p.asyncio, "sleep", new_callable=AsyncMock))
+
     def test_target(self):
         self.assertEqual(len(TARGET), 164)
         self.assertEqual(TARGET[:4], bytes.fromhex("01031fbb"))
@@ -46,7 +49,22 @@ class TestProtocol(unittest.IsolatedAsyncioTestCase):
 
     async def test_readback_required(self):
         with patch.object(p, "identity", return_value=MAC), patch.object(
-            p, "request", side_effect=[bytes(164), b"\x01", bytes(164)]
+            p, "request", side_effect=[bytes(164), b"\x01"] + [bytes(164)] * 3
         ):
             with self.assertRaisesRegex(p.StationError, "readback"):
                 await p.change(HOST, MAC, bytes(164), TARGET)
+
+    async def test_delayed_port(self):
+        old = TARGET[:2] + (8080).to_bytes(2, "big") + TARGET[4:]
+        self.assertEqual(p.ReadbackError(old, TARGET).details,
+                         {"actual": "8080", "desired": "8123", "fields": "PORT"})
+        with patch.object(p, "identity", return_value=MAC), patch.object(
+            p, "request", side_effect=[old, TimeoutError(), old, TARGET]
+        ) as request:
+            await p.change(HOST, MAC, old, TARGET)
+            self.assertEqual([call.args[1] for call in request.await_args_list],
+                             [0x70, 0x72, 0x70, 0x70])
+
+    async def test_busy_read(self):
+        with patch.object(p, "_exchange", side_effect=[p.StationError("busy"), TARGET]):
+            self.assertEqual(await p.request(HOST, 0x70), TARGET)

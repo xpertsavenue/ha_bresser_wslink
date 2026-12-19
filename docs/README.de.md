@@ -40,3 +40,7 @@ Der Webhook liest HTTP-POST-Daten als JSON unabhängig vom Content-Type. Nur der
 ## Ziel nach einer manuellen Änderung übernehmen
 
 WSLink und Wetterprobe schließen. In **Einstellungen → Geräte & Dienste → Bresser WSLink Local** am Eintrag **⋮ → Neu konfigurieren** wählen. Stations-IP, Home-Assistant-IP, HTTP-Port und Intervall prüfen. Bei einer Abweichung **Aktuelle Einstellungen als Vergleich übernehmen** bestätigen. Auch bei gleicher IP kann der Webhook-Pfad abweichen. Dann auf der Geräteseite **HA-Upload einrichten** drücken. Die Integration liest vor dem Schreiben nochmals den aktuellen Stand. Die erste Sicherung bleibt erhalten.
+
+## Manuelles Ziel bei abweichenden Werten
+
+Unter **Neu konfigurieren** die Option **Nur gespeichertes Ziel und privaten Webhook-Pfad anzeigen** wählen. Die Ansicht zeigt die gespeicherten Werte, ignoriert Formulareingaben und schreibt nichts. Den Pfad vertraulich behandeln. In Wetterprobe **HA-Konfiguration laden**, dann IP, Port, Pfad und Intervall aus Home Assistant übernehmen, HA-Upload aktivieren und speichern. Den Testempfänger ausgeschaltet lassen. Anschließend den Empfang in Home Assistant prüfen. Bei späteren Änderungen zuerst den aktuellen Stand wie oben beschrieben übernehmen.

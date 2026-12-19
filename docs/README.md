@@ -44,3 +44,7 @@ The receiver parses JSON regardless of the HTTP Content-Type. Wind speed (m/s), 
 ## Recover after a manual change
 
 Close WSLink and Wetterprobe. Open **Settings → Devices & services → Bresser WSLink Local** and choose **⋮ → Reconfigure** on the entry. Check both IP addresses, HTTP port and interval. If prompted, select **Use the current settings for comparison**. Even identical addresses can have different webhook paths. Then press **Configure HA upload** on the device page. The integration checks the station again before writing and keeps the original backup.
+
+## Manual setup if verification fails
+
+Under **Reconfigure**, select **Only show saved target and private webhook path**. This read-only view ignores form edits. Keep the path private. In Wetterprobe, load the HA settings, enter the saved IP, port, path and interval, enable HA upload and save. Leave the phone test receiver off. Check **Last received** in Home Assistant. Before changing the target again, review the external change as described above.

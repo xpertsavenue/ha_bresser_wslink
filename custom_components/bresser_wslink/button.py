@@ -34,5 +34,5 @@ class Configure(ButtonEntity):
                 key = str(exc) if isinstance(exc, StationError) else (
                     "invalid_response" if isinstance(exc, ValueError) else "connection"
                 )
-                raise HomeAssistantError(translation_domain=DOMAIN, translation_key=key) from exc
+                raise HomeAssistantError(translation_domain=DOMAIN, translation_key=key, translation_placeholders=getattr(exc, "details", None)) from exc
             self.hass.config_entries.async_update_entry(entry, data={**data, "last": desired.hex()})

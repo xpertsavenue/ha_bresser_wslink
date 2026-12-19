@@ -18,7 +18,8 @@
           "host": "Station IPv4 address",
           "receiver": "Home Assistant IPv4 address",
           "port": "HTTP port",
-          "interval": "Upload interval in seconds"
+          "interval": "Upload interval in seconds",
+          "manual": "Only show saved target and private webhook path"
         }
       },
       "review": {
@@ -27,6 +28,10 @@
         "data": {
           "accept": "Use the current settings for comparison"
         }
+      },
+      "manual": {
+        "title": "Manual setup",
+        "description": "Saved Home Assistant target **{endpoint}** · {seconds} s. Form edits are ignored. Enable HA upload in Wetterprobe and enter this exact private path. Do not share screenshots.\\n\\n`{path}`"
       }
     },
     "error": {
@@ -151,7 +156,10 @@
       "message": "Station rejected the upload settings."
     },
     "readback": {
-      "message": "The settings read back after writing differ from the requested values."
+      "message": "Port {actual}, expected {desired}. Different fields after writing and three reads: {fields}."
+    },
+    "busy": {
+      "message": "Station busy. Close WSLink and Wetterprobe and try again later."
     }
   }
 }

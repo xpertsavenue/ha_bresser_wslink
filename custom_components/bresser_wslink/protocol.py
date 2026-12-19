@@ -27,6 +27,16 @@ def target(data):
 
 
 async def request(host, cmd, payload=b"\0"):
+    for attempt in range(3):
+        try:
+            return await _exchange(host, cmd, payload)
+        except StationError as exc:
+            if str(exc) != "busy" or attempt == 2 or cmd == 0x72:
+                raise
+            await asyncio.sleep(0.6 * (attempt + 1))
+
+
+async def _exchange(host, cmd, payload):
     if cmd not in (0x10, 0x30, 0x70, 0x72) or len(payload) != (164 if cmd == 0x72 else 1):
         raise ValueError("Invalid command")
     async with asyncio.timeout(6):
@@ -34,12 +44,18 @@ async def request(host, cmd, payload=b"\0"):
         try:
             writer.write(struct.pack(">HH", cmd, len(payload)) + payload)
             await writer.drain()
-            reply, size = struct.unpack(">HH", await reader.readexactly(4))
+            header = await reader.readexactly(4)
+            if header == b"busy":
+                raise StationError("busy")
+            reply, size = struct.unpack(">HH", header)
             if reply != cmd + 1 or size > 512 or (cmd == 0x70 and size != 164):
                 raise ValueError("Unexpected frame")
             return await reader.readexactly(size)
         finally:
             writer.close()
+            with suppress(OSError):
+                await writer.wait_closed()
+            await asyncio.sleep(0.25)
 
 
 async def identity(host):
@@ -53,6 +69,21 @@ class StationError(ValueError):
     """Use a stable translation key without including sensitive configuration."""
 
 
+class ReadbackError(StationError):
+    def __init__(self, actual, desired):
+        super().__init__("readback")
+        self.details = {
+            "actual": str(int.from_bytes(actual[2:4], "big")),
+            "desired": str(int.from_bytes(desired[2:4], "big")),
+            "fields": ", ".join(
+                name for name, start, end in (
+                    ("ON", 0, 1), ("INTERVAL", 1, 2), ("PORT", 2, 4),
+                    ("IP", 4, 132), ("PATH", 132, 164)
+                ) if actual[start:end] != desired[start:end]
+            ),
+        }
+
+
 async def change(host, mac, expected, desired):
     if len(desired) != 164 or await identity(host) != mac:
         raise StationError("device_mismatch")
@@ -61,13 +92,27 @@ async def change(host, mac, expected, desired):
         return
     if current != expected:
         raise StationError("external_change")
+    # Never repeat a write when its acknowledgement is missing.
     ack = None
-    with suppress(OSError, EOFError, ValueError):
+    try:
         ack = await request(host, 0x72, desired)
-    await asyncio.sleep(0.9)
-    if await request(host, 0x70) != desired:
-        raise StationError("rejected" if ack == b"\0" else "readback")
-    return ack == b"\x01"
+    except StationError:
+        raise
+    except (OSError, EOFError, ValueError):
+        pass
+    for attempt, delay in enumerate((0.9, 1.5, 2.5)):
+        await asyncio.sleep(delay)
+        try:
+            actual = await request(host, 0x70)
+        except (OSError, EOFError, ValueError):
+            if attempt == 2:
+                raise
+            continue
+        if actual == desired:
+            return ack == b"\x01"
+        if ack == b"\0":
+            raise StationError("rejected")
+    raise ReadbackError(actual, desired)
 
 
 def decode(body, mac):
