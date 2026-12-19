@@ -49,20 +49,24 @@ async def identity(host):
     return data[4:10].hex()
 
 
+class StationError(ValueError):
+    """Use a stable translation key without including sensitive configuration."""
+
+
 async def change(host, mac, expected, desired):
     if len(desired) != 164 or await identity(host) != mac:
-        raise ValueError("Device mismatch")
+        raise StationError("device_mismatch")
     current = await request(host, 0x70)
     if current == desired:
         return
     if current != expected:
-        raise ValueError("Configuration changed externally")
+        raise StationError("external_change")
     ack = None
     with suppress(OSError, EOFError, ValueError):
         ack = await request(host, 0x72, desired)
     await asyncio.sleep(0.9)
     if await request(host, 0x70) != desired:
-        raise ValueError("Readback mismatch")
+        raise StationError("rejected" if ack == b"\0" else "readback")
     return ack == b"\x01"
 
 

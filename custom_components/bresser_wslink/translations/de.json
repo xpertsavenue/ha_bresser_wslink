@@ -20,6 +20,13 @@
           "port": "HTTP-Port",
           "interval": "Intervall in Sekunden"
         }
+      },
+      "review": {
+        "title": "Externe Änderung prüfen",
+        "description": "Stationsziel **{actual}**. Gewünschtes Ziel **{desired}**. Bei gleicher Adresse können Pfad oder Intervall abweichen. Die ursprüngliche Sicherung bleibt erhalten. Erst „HA-Upload einrichten“ auf der Geräteseite schreibt das Ziel.",
+        "data": {
+          "accept": "Aktuelle Einstellungen als Vergleich übernehmen"
+        }
       }
     },
     "error": {
@@ -28,7 +35,8 @@
     "abort": {
       "already_configured": "Station bereits eingerichtet",
       "reconfigure_successful": "Gespeichert. HA-Upload erneut einrichten.",
-      "unique_id_mismatch": "Andere Station"
+      "unique_id_mismatch": "Andere Station",
+      "cancelled": "Abgebrochen. Einstellungen unverändert."
     }
   },
   "entity": {
@@ -127,8 +135,23 @@
     }
   },
   "exceptions": {
-    "unverified": {
-      "message": "HA-Ziel nicht bestätigt. WSLink schließen und die Station auf externe Änderungen prüfen."
+    "external_change": {
+      "message": "Stationsziel extern geändert. Unter „Neu konfigurieren“ das Ziel prüfen und übernehmen. Danach „HA-Upload einrichten“ drücken."
+    },
+    "connection": {
+      "message": "Verbindung zur Station unterbrochen. WSLink schließen, TCP-Port 9000 prüfen und zur Kontrolle erneut versuchen."
+    },
+    "device_mismatch": {
+      "message": "Andere Station erkannt. Stations-IP prüfen."
+    },
+    "invalid_response": {
+      "message": "Unerwartete Antwort. Modell und Firmware prüfen."
+    },
+    "rejected": {
+      "message": "Station hat die Upload-Einstellungen abgelehnt."
+    },
+    "readback": {
+      "message": "Die nach dem Schreiben gelesenen Werte weichen vom gewünschten Ziel ab."
     }
   }
 }

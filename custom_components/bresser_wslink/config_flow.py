@@ -1,7 +1,8 @@
 import secrets
+from ipaddress import IPv4Address
 import voluptuous as vol
 from homeassistant import config_entries
-from .protocol import DOMAIN, INTERVALS, lan, identity, request
+from .protocol import DOMAIN, INTERVALS, lan, identity, request, target
 
 
 class Flow(config_entries.ConfigFlow, domain=DOMAIN):
@@ -12,6 +13,28 @@ class Flow(config_entries.ConfigFlow, domain=DOMAIN):
 
     async def async_step_reconfigure(self, user_input=None):
         return await self.form("reconfigure", user_input)
+
+    async def async_step_review(self, user_input=None):
+        entry = self._get_reconfigure_entry()
+        if user_input is not None:
+            if not user_input["accept"]:
+                return self.async_abort(reason="cancelled")
+            # Only trust the reviewed snapshot. The button rechecks it before writing.
+            return self.async_update_reload_and_abort(
+                entry, data_updates={**self.pending, "last": self.snapshot.hex()}
+            )
+        try:
+            address = str(IPv4Address(self.snapshot[4:132].split(b"\0")[0].decode("ascii")))
+        except ValueError:
+            address = "—"
+        return self.async_show_form(
+            step_id="review",
+            data_schema=vol.Schema({vol.Required("accept", default=False): bool}),
+            description_placeholders={
+                "actual": f"{address}:{int.from_bytes(self.snapshot[2:4], 'big')}",
+                "desired": f"{self.pending['receiver']}:{self.pending['port']}",
+            },
+        )
 
     async def form(self, step, data):
         entry = self._get_reconfigure_entry() if step == "reconfigure" else None
@@ -30,6 +53,11 @@ class Flow(config_entries.ConfigFlow, domain=DOMAIN):
                     self._abort_if_unique_id_configured()
                 current = await request(host, 0x70)
                 if entry:
+                    previous = bytes.fromhex(entry.data.get("last", entry.data["backup"]))
+                    desired = target({**entry.data, **data})
+                    if current not in (previous, desired):
+                        self.pending, self.snapshot = data, current
+                        return await self.async_step_review()
                     return self.async_update_reload_and_abort(entry, data_updates=data)
                 firmware = await request(host, 0x30)
                 if len(firmware) < 7:

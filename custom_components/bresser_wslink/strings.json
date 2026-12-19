@@ -20,6 +20,13 @@
           "port": "HTTP port",
           "interval": "Upload interval in seconds"
         }
+      },
+      "review": {
+        "title": "Review external change",
+        "description": "Station target **{actual}**. Requested target **{desired}**. The private path or interval may differ even if both addresses match. Accept the current station settings as the comparison baseline. The original backup stays intact. Then press Configure HA upload on the device page to write the destination.",
+        "data": {
+          "accept": "Use the current settings for comparison"
+        }
       }
     },
     "error": {
@@ -28,7 +35,8 @@
     "abort": {
       "already_configured": "Already configured",
       "reconfigure_successful": "Saved. Press Configure HA upload again to apply the changes.",
-      "unique_id_mismatch": "Different station"
+      "unique_id_mismatch": "Different station",
+      "cancelled": "Cancelled. Settings unchanged."
     }
   },
   "entity": {
@@ -127,8 +135,23 @@
     }
   },
   "exceptions": {
-    "unverified": {
-      "message": "Could not verify the HA upload settings. Close WSLink and check the station for changes made outside Home Assistant."
+    "external_change": {
+      "message": "Station settings changed externally. Select Reconfigure, review the target, then press Configure HA upload."
+    },
+    "connection": {
+      "message": "Station communication interrupted. Close WSLink and check TCP port 9000. Retry to verify the result."
+    },
+    "device_mismatch": {
+      "message": "Station identity changed. Check the station IP."
+    },
+    "invalid_response": {
+      "message": "Unexpected station response. Check model and firmware."
+    },
+    "rejected": {
+      "message": "Station rejected the upload settings."
+    },
+    "readback": {
+      "message": "The settings read back after writing differ from the requested values."
     }
   }
 }

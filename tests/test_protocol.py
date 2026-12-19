@@ -40,7 +40,7 @@ class TestProtocol(unittest.IsolatedAsyncioTestCase):
         with patch.object(p, "identity", return_value=MAC), patch.object(
             p, "request", return_value=b"x"*164
         ) as request:
-            with self.assertRaises(ValueError):
+            with self.assertRaisesRegex(p.StationError, "external_change"):
                 await p.change(HOST, MAC, bytes(164), TARGET)
             request.assert_awaited_once_with(HOST, 0x70)
 
@@ -48,5 +48,5 @@ class TestProtocol(unittest.IsolatedAsyncioTestCase):
         with patch.object(p, "identity", return_value=MAC), patch.object(
             p, "request", side_effect=[bytes(164), b"\x01", bytes(164)]
         ):
-            with self.assertRaises(ValueError):
+            with self.assertRaisesRegex(p.StationError, "readback"):
                 await p.change(HOST, MAC, bytes(164), TARGET)

@@ -1,7 +1,7 @@
 from homeassistant.const import EntityCategory
 from homeassistant.components.button import ButtonEntity
 from homeassistant.exceptions import HomeAssistantError
-from .protocol import DOMAIN, change, target
+from .protocol import DOMAIN, StationError, change, target
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
@@ -31,5 +31,8 @@ class Configure(ButtonEntity):
             try:
                 await change(data["host"], entry.unique_id, previous, desired)
             except (OSError, EOFError, ValueError) as exc:
-                raise HomeAssistantError(translation_domain=DOMAIN, translation_key="unverified") from exc
+                key = str(exc) if isinstance(exc, StationError) else (
+                    "invalid_response" if isinstance(exc, ValueError) else "connection"
+                )
+                raise HomeAssistantError(translation_domain=DOMAIN, translation_key=key) from exc
             self.hass.config_entries.async_update_entry(entry, data={**data, "last": desired.hex()})

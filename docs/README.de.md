@@ -36,3 +36,7 @@ Vor dem Löschen des Eintrags „HA-Sicherung wiederherstellen“ drücken. Dies
 Der Webhook liest HTTP-POST-Daten als JSON unabhängig vom Content-Type. Nur der HA-Block wird geschrieben. 0x10 prüft Typ und Identität, 0x30 liest Firmware, 0x70 liest den HA-Block, 0x72 setzt ihn. Nach einem Neustart wird kein Schreibbefehl gesendet. Der Pfad und die Sicherung im HA-Konfigurationseintrag sind vertraulich.
 
 25 Sensoren einschließlich letztem Empfang. Die Einheit für Wind (m/s), Niederschlag (mm), Strahlung (W/m²) und die Batteriecodes sind aus der regulären WSLink-API abgeleitet. Vor Verwendung in Automationen mit Anzeige und Referenzdaten vergleichen. Empfangsintervall und Messintervall sind unabhängig.
+
+## Ziel nach einer manuellen Änderung übernehmen
+
+WSLink und Wetterprobe schließen. In **Einstellungen → Geräte & Dienste → Bresser WSLink Local** am Eintrag **⋮ → Neu konfigurieren** wählen. Stations-IP, Home-Assistant-IP, HTTP-Port und Intervall prüfen. Bei einer Abweichung **Aktuelle Einstellungen als Vergleich übernehmen** bestätigen. Auch bei gleicher IP kann der Webhook-Pfad abweichen. Dann auf der Geräteseite **HA-Upload einrichten** drücken. Die Integration liest vor dem Schreiben nochmals den aktuellen Stand. Die erste Sicherung bleibt erhalten.

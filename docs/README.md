@@ -40,3 +40,7 @@ Keep the proxy if you require HTTPS from the station, have an HTTPS-only endpoin
 Home Assistant reads device identity with `0x10`, firmware with `0x30` and the HA block with `0x70`. It writes that block with `0x72` only on request. Restarting Home Assistant does not write settings. Keep the webhook path and configuration backup private.
 
 The receiver parses JSON regardless of the HTTP Content-Type. Wind speed (m/s), precipitation (mm), solar irradiance (W/m²) and battery codes follow the regular WSLink API. Compare readings against the station display before relying on them in automations.
+
+## Recover after a manual change
+
+Close WSLink and Wetterprobe. Open **Settings → Devices & services → Bresser WSLink Local** and choose **⋮ → Reconfigure** on the entry. Check both IP addresses, HTTP port and interval. If prompted, select **Use the current settings for comparison**. Even identical addresses can have different webhook paths. Then press **Configure HA upload** on the device page. The integration checks the station again before writing and keeps the original backup.
