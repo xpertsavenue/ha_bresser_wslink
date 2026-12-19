@@ -1,0 +1,34 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Bresser WSLink Local",
+        "description": "Use private IPv4 addresses. After saving, press HA-Upload einrichten on the device page. The initial HA target is backed up.",
+        "data": {
+          "host": "Station",
+          "receiver": "Home Assistant IPv4",
+          "port": "HTTP-Port",
+          "interval": "Interval in seconds"
+        }
+      },
+      "reconfigure": {
+        "title": "Bresser WSLink Local",
+        "description": "Use private IPv4 addresses. After saving, press HA-Upload einrichten on the device page. The initial HA target is backed up.",
+        "data": {
+          "host": "Station",
+          "receiver": "Home Assistant IPv4",
+          "port": "HTTP-Port",
+          "interval": "Interval in seconds"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Check station 001B and addresses. Close WSLink."
+    },
+    "abort": {
+      "already_configured": "Already configured",
+      "reconfigure_successful": "Saved. Apply upload again.",
+      "unique_id_mismatch": "Different station"
+    }
+  }
+}

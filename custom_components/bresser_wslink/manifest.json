@@ -1,0 +1,17 @@
+{
+  "domain": "bresser_wslink",
+  "name": "Bresser WSLink Local",
+  "codeowners": [
+    "@xpertsavenue"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "webhook"
+  ],
+  "documentation": "https://github.com/xpertsavenue/ha_bresser_wslink",
+  "integration_type": "device",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/xpertsavenue/ha_bresser_wslink/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

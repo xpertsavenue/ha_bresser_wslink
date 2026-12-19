@@ -1,0 +1,52 @@
+import importlib.util
+import json
+from pathlib import Path
+import unittest
+from unittest.mock import patch
+
+spec = importlib.util.spec_from_file_location(
+    "protocol", Path(__file__).resolve().parents[1] / "custom_components/bresser_wslink/protocol.py"
+)
+p = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(p)
+HOST = "192.168.1.10"
+MAC = "020000000001"
+TARGET = p.target(dict(receiver="192.168.1.20", token="a"*18, port=8123, interval="12"))
+
+
+class TestProtocol(unittest.IsolatedAsyncioTestCase):
+    def test_target(self):
+        self.assertEqual(len(TARGET), 164)
+        self.assertEqual(TARGET[:4], bytes.fromhex("01031fbb"))
+        self.assertEqual(TARGET[132:].rstrip(b"\0"), b"/api/webhook/" + b"a"*18)
+        with self.assertRaises(ValueError):
+            p.lan("203.0.113.1")
+
+    def test_upload(self):
+        data = dict(model="HA100", mac_address="02:00:00:00:00:01", t1tem=-2.3)
+        self.assertEqual(p.decode(json.dumps(data), MAC)["t1tem"], -2.3)
+        with self.assertRaises(ValueError):
+            p.decode(json.dumps(data), "020000000002")
+
+    async def test_apply_and_restore(self):
+        for old, new in [(bytes(164), TARGET), (TARGET, bytes(164))]:
+            with patch.object(p, "identity", return_value=MAC), patch.object(
+                p, "request", side_effect=[old, b"\x01", new]
+            ) as request:
+                self.assertTrue(await p.change(HOST, MAC, old, new))
+                self.assertEqual(request.await_args_list[1].args, (HOST, 0x72, new))
+
+    async def test_external_change(self):
+        with patch.object(p, "identity", return_value=MAC), patch.object(
+            p, "request", return_value=b"x"*164
+        ) as request:
+            with self.assertRaises(ValueError):
+                await p.change(HOST, MAC, bytes(164), TARGET)
+            request.assert_awaited_once_with(HOST, 0x70)
+
+    async def test_readback_required(self):
+        with patch.object(p, "identity", return_value=MAC), patch.object(
+            p, "request", side_effect=[bytes(164), b"\x01", bytes(164)]
+        ):
+            with self.assertRaises(ValueError):
+                await p.change(HOST, MAC, bytes(164), TARGET)
