@@ -30,5 +30,105 @@
       "reconfigure_successful": "Gespeichert. HA-Upload erneut einrichten.",
       "unique_id_mismatch": "Andere Station"
     }
+  },
+  "entity": {
+    "sensor": {
+      "t1tem": {
+        "name": "Außentemperatur"
+      },
+      "intem": {
+        "name": "Innentemperatur"
+      },
+      "t1hum": {
+        "name": "Außenfeuchte"
+      },
+      "inhum": {
+        "name": "Innenfeuchte"
+      },
+      "t1dew": {
+        "name": "Taupunkt"
+      },
+      "t1feels": {
+        "name": "Gefühlte Temperatur"
+      },
+      "t1chill": {
+        "name": "Windchill"
+      },
+      "abar": {
+        "name": "Absoluter Luftdruck"
+      },
+      "rbar": {
+        "name": "Relativer Luftdruck"
+      },
+      "t1rainra": {
+        "name": "Regenrate"
+      },
+      "t1raindy": {
+        "name": "Regen heute"
+      },
+      "t1rainhr": {
+        "name": "Regen Stunde"
+      },
+      "t1rainmth": {
+        "name": "Regen Monat"
+      },
+      "t1rainyr": {
+        "name": "Regen Jahr"
+      },
+      "t1rainwy": {
+        "name": "Regen Woche"
+      },
+      "t1ws": {
+        "name": "Wind"
+      },
+      "t1ws10mav": {
+        "name": "Windmittel 10 Minuten"
+      },
+      "t1wgust": {
+        "name": "Windböe"
+      },
+      "t1wdir": {
+        "name": "Windrichtung"
+      },
+      "t1uvi": {
+        "name": "UV-Index"
+      },
+      "t1solrad": {
+        "name": "Sonnenstrahlung"
+      },
+      "t1batvt": {
+        "name": "Batteriespannung außen"
+      },
+      "inbat": {
+        "name": "Batterie innen",
+        "state": {
+          "Normal": "Normal",
+          "Schwach": "Schwach"
+        }
+      },
+      "t1bat": {
+        "name": "Batterie außen",
+        "state": {
+          "Normal": "Normal",
+          "Schwach": "Schwach"
+        }
+      },
+      "received": {
+        "name": "Letzter Empfang"
+      }
+    },
+    "button": {
+      "configure": {
+        "name": "HA-Upload einrichten"
+      },
+      "restore": {
+        "name": "HA-Sicherung wiederherstellen"
+      }
+    }
+  },
+  "exceptions": {
+    "unverified": {
+      "message": "HA-Ziel nicht bestätigt. WSLink schließen und die Station auf externe Änderungen prüfen."
+    }
   }
 }

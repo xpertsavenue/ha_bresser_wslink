@@ -1,7 +1,7 @@
 from homeassistant.const import EntityCategory
 from homeassistant.components.button import ButtonEntity
 from homeassistant.exceptions import HomeAssistantError
-from .protocol import change, target
+from .protocol import DOMAIN, change, target
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
@@ -18,7 +18,7 @@ class Configure(ButtonEntity):
         self.restore = restore
         self._attr_device_info = entry.runtime_data.device
         self._attr_unique_id = entry.unique_id + ("_restore" if restore else "_apply")
-        self._attr_name = "HA-Sicherung wiederherstellen" if restore else "HA-Upload einrichten"
+        self._attr_translation_key = "restore" if restore else "configure"
 
     async def async_press(self):
         entry = self.entry
@@ -31,5 +31,5 @@ class Configure(ButtonEntity):
             try:
                 await change(data["host"], entry.unique_id, previous, desired)
             except (OSError, EOFError, ValueError) as exc:
-                raise HomeAssistantError("HA-Ziel nicht bestätigt. Station, WSLink und mögliche externe Änderungen prüfen.") from exc
+                raise HomeAssistantError(translation_domain=DOMAIN, translation_key="unverified") from exc
             self.hass.config_entries.async_update_entry(entry, data={**data, "last": desired.hex()})

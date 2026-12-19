@@ -3,22 +3,22 @@
     "step": {
       "user": {
         "title": "Bresser WSLink Local",
-        "description": "Use private IPv4 addresses. After saving, press HA-Upload einrichten on the device page. The initial HA target is backed up.",
+        "description": "Enter private IPv4 addresses. After saving, press Configure HA upload on the device page. The integration backs up the original upload settings during initial setup.",
         "data": {
-          "host": "Station",
-          "receiver": "Home Assistant IPv4",
-          "port": "HTTP-Port",
-          "interval": "Interval in seconds"
+          "host": "Station IPv4 address",
+          "receiver": "Home Assistant IPv4 address",
+          "port": "HTTP port",
+          "interval": "Upload interval in seconds"
         }
       },
       "reconfigure": {
         "title": "Bresser WSLink Local",
-        "description": "Use private IPv4 addresses. After saving, press HA-Upload einrichten on the device page. The initial HA target is backed up.",
+        "description": "Enter private IPv4 addresses. After saving, press Configure HA upload on the device page. The integration backs up the original upload settings during initial setup.",
         "data": {
-          "host": "Station",
-          "receiver": "Home Assistant IPv4",
-          "port": "HTTP-Port",
-          "interval": "Interval in seconds"
+          "host": "Station IPv4 address",
+          "receiver": "Home Assistant IPv4 address",
+          "port": "HTTP port",
+          "interval": "Upload interval in seconds"
         }
       }
     },
@@ -27,8 +27,108 @@
     },
     "abort": {
       "already_configured": "Already configured",
-      "reconfigure_successful": "Saved. Apply upload again.",
+      "reconfigure_successful": "Saved. Press Configure HA upload again to apply the changes.",
       "unique_id_mismatch": "Different station"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "t1tem": {
+        "name": "Outdoor temperature"
+      },
+      "intem": {
+        "name": "Indoor temperature"
+      },
+      "t1hum": {
+        "name": "Outdoor humidity"
+      },
+      "inhum": {
+        "name": "Indoor humidity"
+      },
+      "t1dew": {
+        "name": "Dew point"
+      },
+      "t1feels": {
+        "name": "Feels like"
+      },
+      "t1chill": {
+        "name": "Wind chill"
+      },
+      "abar": {
+        "name": "Absolute pressure"
+      },
+      "rbar": {
+        "name": "Relative pressure"
+      },
+      "t1rainra": {
+        "name": "Rain rate"
+      },
+      "t1raindy": {
+        "name": "Daily rainfall"
+      },
+      "t1rainhr": {
+        "name": "Hourly rainfall"
+      },
+      "t1rainmth": {
+        "name": "Monthly rainfall"
+      },
+      "t1rainyr": {
+        "name": "Yearly rainfall"
+      },
+      "t1rainwy": {
+        "name": "Weekly rainfall"
+      },
+      "t1ws": {
+        "name": "Wind speed"
+      },
+      "t1ws10mav": {
+        "name": "10-minute average wind speed"
+      },
+      "t1wgust": {
+        "name": "Wind gust"
+      },
+      "t1wdir": {
+        "name": "Wind direction"
+      },
+      "t1uvi": {
+        "name": "UV index"
+      },
+      "t1solrad": {
+        "name": "Solar irradiance"
+      },
+      "t1batvt": {
+        "name": "Outdoor battery voltage"
+      },
+      "inbat": {
+        "name": "Indoor battery",
+        "state": {
+          "Normal": "Normal",
+          "Schwach": "Low"
+        }
+      },
+      "t1bat": {
+        "name": "Outdoor battery",
+        "state": {
+          "Normal": "Normal",
+          "Schwach": "Low"
+        }
+      },
+      "received": {
+        "name": "Last received"
+      }
+    },
+    "button": {
+      "configure": {
+        "name": "Configure HA upload"
+      },
+      "restore": {
+        "name": "Restore HA backup"
+      }
+    }
+  },
+  "exceptions": {
+    "unverified": {
+      "message": "Could not verify the HA upload settings. Close WSLink and check the station for changes made outside Home Assistant."
     }
   }
 }

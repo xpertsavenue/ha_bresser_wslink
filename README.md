@@ -1,65 +1,39 @@
 # Bresser WSLink Local
 
+[Deutsch](README.de.md) · [How HA100 works and how to switch from a proxy](docs/README.md)
+
 [![Validate](https://github.com/xpertsavenue/ha_bresser_wslink/actions/workflows/validate.yml/badge.svg)](https://github.com/xpertsavenue/ha_bresser_wslink/actions/workflows/validate.yml)
 
-Diese unabhängige Integration empfängt Wetterdaten per HTTP POST im Heimnetz. Home Assistant legt 25 Sensoren an und kann das Upload-Ziel der Station über TCP konfigurieren. Die Integration kann neben AWEKAS verwendet werden.
+Receive weather readings directly in Home Assistant over your local network. This independent integration provides 25 sensors and configures the station’s upload destination over TCP. It can run alongside AWEKAS.
 
-## Warum zeigt WSLink die Home-Assistant-Funktion nicht an?
+**The station uses an undocumented feature.** WSLink 2.1.25 for Android hides the Home Assistant destination on the tested type `001B` station. Its firmware can still send HA100 JSON to a local HTTP endpoint. This removes the need for a separate HTTPS proxy when Home Assistant accepts local HTTP. [Read about the evidence, limitations and migration steps](docs/README.md).
 
-**Diese Integration nutzt eine bislang undokumentierte Funktion der Wetterstation.** Bei der getesteten Bresser-Station vom Typ `001B` zeigt die Android-App WSLink 2.1.25 im Wetterserver-Menü keinen Eintrag für Home Assistant an. Im App-Code gibt es jedoch bereits eine eigene Seite mit dem Titel „Home Assistant“ und Befehle für ein separates Upload-Ziel.
+## Before you start
 
-Die Station selbst unterstützt diese Befehle. Im Test mit der Diagnose-App Wetterprobe ließ sich die zunächst leere Konfiguration auslesen, aktivieren und durch erneutes Auslesen bestätigen. Anschließend sendete die Station unter der Modellkennung `HA100` Wetterdaten als JSON per HTTP POST an den lokalen Testempfänger. Die Zeitstempel der fünf aufgezeichneten Pakete lagen jeweils zwölf Sekunden auseinander. Einzelne Sensoren können ihre Messwerte seltener aktualisieren.
+- Use Home Assistant Core 2024.12 or later and reserve private IPv4 addresses for both devices. Close WSLink and Wetterprobe during setup.
+- Home Assistant must reach the station on TCP port 9000. The station must reach Home Assistant over HTTP, usually on port 8123. Use the LAN address of the Home Assistant host.
+- **HTTP sends readings and device identifiers in plain text.** Use a trusted LAN. Keep TLS enabled on existing services and keep all ports private. If you only have HTTPS, keep your proxy.
+- Back up Home Assistant and keep existing sensors and proxy services running during the test. No YAML package is required.
 
-Warum der Menüpunkt fehlt, ist offen. **Möglicherweise bereitet Bresser eine offizielle Home-Assistant-Anbindung vor.** Eine Ankündigung oder Zusage des Herstellers ist uns dazu nicht bekannt. Dieses Projekt ist unabhängig. Andere Modelle und Firmwareversionen können sich anders verhalten, und ein Firmwareupdate kann die Funktion verändern.
+## Install
 
-## Welche Vorteile hat der direkte Upload gegenüber einem Proxy?
+**HACS** — [Open the repository in HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=xpertsavenue&repository=ha_bresser_wslink&category=integration) or open HACS → ⋮ → Custom repositories. Add `https://github.com/xpertsavenue/ha_bresser_wslink` as an **Integration**, then download Bresser WSLink Local.
 
-Das [WSLink-Proxy-Add-on](https://github.com/schizza/wslink-addon) nimmt HTTPS-Anfragen der Station entgegen und leitet sie per HTTP an eine passende Integration in Home Assistant weiter. Beim direkten HA100-Upload empfängt Home Assistant die JSON-Daten selbst. Beide Wege können vollständig im Heimnetz laufen.
+**Manual** — Unpack the [latest release](https://github.com/xpertsavenue/ha_bresser_wslink/releases/latest). Copy only `custom_components/bresser_wslink` into `/config/custom_components/`. Check that `manifest.json` is directly inside `/config/custom_components/bresser_wslink/`.
 
-| Bereich | Mit WSLink-Proxy | Mit Bresser WSLink Local |
-|---|---|---|
-| Betrieb | Proxy-Add-on und empfangende Integration verwalten | Eine Integration empfängt die Daten und stellt 25 Sensoren bereit. Das zusätzliche Add-on und dessen Zertifikat entfallen. |
-| Einrichtung | Das reguläre Upload-Ziel in WSLink auf den Proxy richten | Home Assistant erzeugt den Webhook-Pfad, überträgt das Ziel auf Knopfdruck und prüft die gespeicherten Werte. |
-| Bestehender Wetterserver | Der Proxy belegt das dafür verwendete Serverziel. | Die Integration ändert nur das separate HA-Ziel. Ob beide Uploads parallel laufen, sollte am eigenen Gerät geprüft werden. |
-| Rückkehr | Das vorherige Ziel bei Bedarf manuell eintragen | Die Integration sichert die ursprüngliche HA-Konfiguration und kann sie auf Knopfdruck wiederherstellen. |
+## Connect the station
 
-**Wann lohnt es sich, den Proxy zu behalten?** Beim direkten Upload überträgt die Station Messwerte und Gerätekennungen unverschlüsselt. Wer HTTPS zwischen Station und Empfänger benötigt, Home Assistant ausschließlich über HTTPS betreibt oder eine Station ohne HA100-Unterstützung hat, sollte die bestehende Proxy-Lösung beibehalten. Für einen Wechsel empfiehlt sich ein [schrittweiser Test](#umstieg-und-rückkehr).
+1. Restart Home Assistant. Go to **Settings → Devices & services → Add integration** and search for **Bresser WSLink Local**. Refresh the browser if needed.
+2. Enter the station IP, Home Assistant IP, HTTP port and upload interval (12, 60 or 300 seconds). Setup reads the firmware and saves the original HA upload settings locally. If you tested with a phone, the backup may point to that phone.
+3. On the device page, press **Configure HA upload**. This writes the local webhook destination if needed and verifies all 164 bytes. The regular WSLink destination stays unchanged.
+4. At the 12-second interval, allow about a minute. Check that **Last received** advances and compare temperature and humidity with the station display.
 
-## Installation über HACS
+Before removing the integration, press **Restore HA backup**. Deleting the entry removes the backup and leaves the station settings in place.
 
-1. [Repository in HACS öffnen](https://my.home-assistant.io/redirect/hacs_repository/?owner=xpertsavenue&repository=ha_bresser_wslink&category=integration) oder unter HACS → ⋮ → Benutzerdefinierte Repositories die Adresse `https://github.com/xpertsavenue/ha_bresser_wslink` als Integration hinzufügen.
-2. Bresser WSLink Local herunterladen und Home Assistant neu starten.
-3. Unter Einstellungen → Geräte & Dienste die Integration hinzufügen und der Einrichtung unten ab Schritt 3 folgen.
+## Compatibility and updates
 
-## Kompatibilität
+Tested with Core 2024.12.5, simulated TCP responses and five recorded HA100 packets from a type `001B` station. End-to-end operation with physical hardware remains unverified. [See the protocol notes and troubleshooting guide](docs/README.md).
 
-Lokale Custom Integration für Home Assistant ab 2024.12. Getestet mit Core 2024.12.5, simulierten TCP-Antworten und fünf aufgezeichneten HA100-Paketen eines Geräts vom Typ 001B. Der vollständige Betrieb dieser Integration mit einer realen Station wurde noch nicht verifiziert.
+English and German translations cover setup, buttons, sensors and battery states. Entity unique IDs are unchanged. Existing automations can continue using the raw battery states `Normal` and `Schwach` (low).
 
-## Voraussetzungen
-
-* Station und Home Assistant im vertrauenswürdigen LAN mit festen privaten IPv4-Adressen oder DHCP-Reservierungen. Station zur HA-Adresse über HTTP, HA zur Station über TCP 9000. Keine Portfreigaben ins Internet.
-* Die Station sendet unverschlüsseltes HTTP mit Gerätekennungen. Ein reiner HTTPS-Port funktioniert nicht. Bei HA-Direktbetrieb mit TLS ist ein lokaler HTTP-Eingang erforderlich. Keine TLS-Einstellungen für den Test abschalten. Der Empfänger prüft die Quell-IP, das Modell und die MAC-Adresse. NAT oder ein Proxy mit abweichender Quell-IP kann den Empfang verhindern.
-* Vorher HA sichern. Vorhandenes Proxy-Add-on und bisherige Sensoren vorerst behalten. WSLink und Wetterprobe schließen. Ein früheres YAML-Testpaket ist nicht erforderlich.
-
-## Manuelle Installation und Einrichtung
-
-1. ZIP entpacken und den enthaltenen Ordner custom_components/bresser_wslink nach /config/custom_components/bresser_wslink kopieren. manifest.json muss direkt darin liegen. Andere Integrationen im Ordner custom_components behalten.
-2. Home Assistant neu starten. Unter Einstellungen → Geräte & Dienste → Integration hinzufügen nach Bresser WSLink Local suchen. Bei Bedarf Browser neu laden.
-3. Stations-IP, LAN-IP von Home Assistant, dessen HTTP-Port (meist 8123) und Intervall in Sekunden eingeben. Die Empfänger-IP muss von der Station aus erreichbar sein. Bei HA OS die Adresse des HA-Rechners verwenden. Der Port des Handytests gehört nicht hierher.
-4. Die Einrichtung liest Geräteinfo, Firmware und die bisherigen 164 Byte HA-Konfiguration. Der Eintrag speichert diese Sicherung lokal. Das kann noch das Ziel des Handytests sein. Die Sicherung aus Wetterprobe wird nicht importiert.
-5. Auf der Geräteseite unter Konfiguration einmal „HA-Upload einrichten“ drücken. Die Integration erzeugt den lokalen Webhook-Pfad selbst. Sie schreibt nur bei Bedarf den HA-Block und vergleicht nach dem Schreiben alle 164 Byte. Der reguläre WSLink-Upload bleibt unverändert.
-6. Bei 12 Sekunden Intervall etwa eine Minute warten. „Letzter Empfang“ muss regelmäßig fortschreiten. Temperatur und Feuchte mit der Anzeige vergleichen. Die Zustände werden nach drei ausgebliebenen Intervallen, frühestens nach 75 Sekunden, als nicht verfügbar markiert. Der letzte Zeitstempel bleibt sichtbar.
-
-## Umstieg und Rückkehr
-
-Vor dem Abschalten des Add-ons die neuen Entitäten in Dashboards und Automationen zuweisen. Alte IDs und Historien werden nicht automatisch übernommen. Bei erfolgreichem Test das Add-on zunächst nur stoppen und den Empfang erneut prüfen. Die Station kann weiterhin Uploads zum alten Ziel versuchen. Das reguläre Ziel bei Bedarf separat in WSLink abschalten. Nur dann den alten Dienst entfernen, wenn keine weiteren Geräte ihn benötigen.
-
-Für einen anderen Port, ein anderes Intervall oder eine neue IP im Menü des Integrationseintrags „Neu konfigurieren“ wählen und danach erneut „HA-Upload einrichten“ drücken. Bei Fehlern zunächst die Verbindung prüfen und die gleiche Aktion erneut ausführen. Eine inzwischen extern geänderte Konfiguration wird nicht ungefragt überschrieben.
-
-Vor dem Löschen des Eintrags „HA-Sicherung wiederherstellen“ drücken. Dies stellt das HA-Ziel vom Zeitpunkt der ersten Einrichtung wieder her. Löschen allein ändert die Station nicht und entfernt die lokale Sicherung. Ein separat abgeschaltetes reguläres Upload-Ziel und das Proxy-Add-on gegebenenfalls wieder aktivieren.
-
-## Technik
-
-Der Webhook liest HTTP-POST-Daten als JSON unabhängig vom Content-Type. Nur der HA-Block wird geschrieben. 0x10 prüft Typ und Identität, 0x30 liest Firmware, 0x70 liest den HA-Block, 0x72 setzt ihn. Nach einem Neustart wird kein Schreibbefehl gesendet. Der Pfad und die Sicherung im HA-Konfigurationseintrag sind vertraulich.
-
-25 Sensoren einschließlich letztem Empfang. Die Einheit für Wind (m/s), Niederschlag (mm), Strahlung (W/m²) und die Batteriecodes sind aus der regulären WSLink-API abgeleitet. Vor Verwendung in Automationen mit Anzeige und Referenzdaten vergleichen. Empfangsintervall und Messintervall sind unabhängig.
+[MIT license](LICENSE)

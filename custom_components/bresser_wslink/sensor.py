@@ -3,31 +3,31 @@ from homeassistant.core import callback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 
 FIELDS = {
-    "t1tem": ("Außentemperatur", "°C", "temperature"),
-    "intem": ("Innentemperatur", "°C", "temperature"),
-    "t1hum": ("Außenfeuchte", "%", "humidity"),
-    "inhum": ("Innenfeuchte", "%", "humidity"),
-    "t1dew": ("Taupunkt", "°C", "temperature"),
-    "t1feels": ("Gefühlte Temperatur", "°C", "temperature"),
-    "t1chill": ("Windchill", "°C", "temperature"),
-    "abar": ("Absoluter Luftdruck", "hPa", "atmospheric_pressure"),
-    "rbar": ("Relativer Luftdruck", "hPa", "atmospheric_pressure"),
-    "t1rainra": ("Regenrate", "mm/h", "precipitation_intensity"),
-    "t1raindy": ("Regen heute", "mm", "precipitation"),
-    "t1rainhr": ("Regen Stunde", "mm", "precipitation"),
-    "t1rainmth": ("Regen Monat", "mm", "precipitation"),
-    "t1rainyr": ("Regen Jahr", "mm", "precipitation"),
-    "t1rainwy": ("Regen Woche", "mm", "precipitation"),
-    "t1ws": ("Wind", "m/s", "wind_speed"),
-    "t1ws10mav": ("Windmittel 10 Minuten", "m/s", "wind_speed"),
-    "t1wgust": ("Windböe", "m/s", "wind_speed"),
-    "t1wdir": ("Windrichtung", "°", None),
-    "t1uvi": ("UV-Index", None, None),
-    "t1solrad": ("Sonnenstrahlung", "W/m²", "irradiance"),
-    "t1batvt": ("Batteriespannung außen", "V", "voltage"),
-    "inbat": ("Batterie innen", None, None),
-    "t1bat": ("Batterie außen", None, None),
-    "received": ("Letzter Empfang", None, "timestamp"),
+    "t1tem": ("°C", "temperature"),
+    "intem": ("°C", "temperature"),
+    "t1hum": ("%", "humidity"),
+    "inhum": ("%", "humidity"),
+    "t1dew": ("°C", "temperature"),
+    "t1feels": ("°C", "temperature"),
+    "t1chill": ("°C", "temperature"),
+    "abar": ("hPa", "atmospheric_pressure"),
+    "rbar": ("hPa", "atmospheric_pressure"),
+    "t1rainra": ("mm/h", "precipitation_intensity"),
+    "t1raindy": ("mm", "precipitation"),
+    "t1rainhr": ("mm", "precipitation"),
+    "t1rainmth": ("mm", "precipitation"),
+    "t1rainyr": ("mm", "precipitation"),
+    "t1rainwy": ("mm", "precipitation"),
+    "t1ws": ("m/s", "wind_speed"),
+    "t1ws10mav": ("m/s", "wind_speed"),
+    "t1wgust": ("m/s", "wind_speed"),
+    "t1wdir": ("°", None),
+    "t1uvi": (None, None),
+    "t1solrad": ("W/m²", "irradiance"),
+    "t1batvt": ("V", "voltage"),
+    "inbat": (None, None),
+    "t1bat": (None, None),
+    "received": (None, "timestamp"),
 }
 
 
@@ -44,7 +44,11 @@ class Weather(SensorEntity):
         self.key = key
         self._attr_device_info = self.runtime.device
         self._attr_unique_id = entry.unique_id + "_" + key
-        self._attr_name, self._attr_native_unit_of_measurement, self._attr_device_class = FIELDS[key]
+        self._attr_translation_key = key
+        self._attr_native_unit_of_measurement, self._attr_device_class = FIELDS[key]
+        if key in ("inbat", "t1bat"):
+            self._attr_device_class = "enum"
+            self._attr_options = ["Normal", "Schwach"]
         if key not in ("received", "inbat", "t1bat", "t1wdir") and self._attr_device_class != "precipitation":
             self._attr_state_class = "measurement"
 
