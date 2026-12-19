@@ -102,15 +102,15 @@
       "inbat": {
         "name": "Indoor battery",
         "state": {
-          "Normal": "Normal",
-          "Schwach": "Low"
+          "normal": "Normal",
+          "low": "Low"
         }
       },
       "t1bat": {
         "name": "Outdoor battery",
         "state": {
-          "Normal": "Normal",
-          "Schwach": "Low"
+          "normal": "Normal",
+          "low": "Low"
         }
       },
       "received": {

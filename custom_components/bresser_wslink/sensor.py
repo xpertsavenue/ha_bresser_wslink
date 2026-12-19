@@ -48,7 +48,7 @@ class Weather(SensorEntity):
         self._attr_native_unit_of_measurement, self._attr_device_class = FIELDS[key]
         if key in ("inbat", "t1bat"):
             self._attr_device_class = "enum"
-            self._attr_options = ["Normal", "Schwach"]
+            self._attr_options = ["normal", "low"]
         if key not in ("received", "inbat", "t1bat", "t1wdir") and self._attr_device_class != "precipitation":
             self._attr_state_class = "measurement"
 
@@ -66,5 +66,5 @@ class Weather(SensorEntity):
     def native_value(self):
         value = self.runtime.values.get(self.key)
         if self.key in ("inbat", "t1bat"):
-            return {1: "Normal", 0: "Schwach"}.get(value)
+            return {1: "normal", 0: "low"}.get(value)
         return value

@@ -102,15 +102,15 @@
       "inbat": {
         "name": "Batterie innen",
         "state": {
-          "Normal": "Normal",
-          "Schwach": "Schwach"
+          "normal": "Normal",
+          "low": "Schwach"
         }
       },
       "t1bat": {
         "name": "Batterie außen",
         "state": {
-          "Normal": "Normal",
-          "Schwach": "Schwach"
+          "normal": "Normal",
+          "low": "Schwach"
         }
       },
       "received": {

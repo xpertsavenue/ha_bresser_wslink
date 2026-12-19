@@ -34,6 +34,6 @@ Before removing the integration, press **Restore HA backup**. Deleting the entry
 
 Tested with Core 2024.12.5, simulated TCP responses and five recorded HA100 packets from a type `001B` station. End-to-end operation with physical hardware remains unverified. [See the protocol notes and troubleshooting guide](docs/README.md).
 
-English and German translations cover setup, buttons, sensors and battery states. Entity unique IDs are unchanged. Existing automations can continue using the raw battery states `Normal` and `Schwach` (low).
+English and German translations cover setup, buttons, sensors and battery states. Entity unique IDs are unchanged. **Upgrading from 0.1.0** — Update any automation that compares raw battery states. Replace `Normal` with `normal` and `Schwach` with `low`. Display labels follow your language settings.
 
 [MIT license](LICENSE)

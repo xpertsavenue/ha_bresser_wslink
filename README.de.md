@@ -35,6 +35,6 @@ Lokale Custom Integration für Home Assistant ab 2024.12. Getestet mit Core 2024
 
 ## Sprache und Updates
 
-Home Assistant zeigt die Namen der Sensoren, den Batteriestatus und die Schaltflächen auf Deutsch oder Englisch an. Die eindeutigen Kennungen bleiben erhalten. Für Automationen bleiben die internen Batteriezustände `Normal` und `Schwach` bestehen.
+Home Assistant zeigt die Namen der Sensoren, den Batteriestatus und die Schaltflächen auf Deutsch oder Englisch an. Die eindeutigen Kennungen bleiben erhalten. **Update von 0.1.0** — Bei direkten Vergleichen der Batteriezustände in Automationen bitte `Normal` durch `normal` und `Schwach` durch `low` ersetzen. Die deutschen Anzeigen bleiben unverändert.
 
 [Umstieg, Wiederherstellung und technische Hinweise](docs/README.de.md)
