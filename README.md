@@ -1,6 +1,6 @@
 # Bresser WSLink Local
 
-[Deutsch](README.de.md) · [How HA100 works and how to switch from a proxy](docs/README.md)
+[Deutsch](README.de.md) · [How HA100 works and how to switch from a proxy](docs/README.md) · [FAQ · Controls, diagnostics and troubleshooting](docs/FAQ.md)
 
 [![Validate](https://github.com/xpertsavenue/ha_bresser_wslink/actions/workflows/validate.yml/badge.svg)](https://github.com/xpertsavenue/ha_bresser_wslink/actions/workflows/validate.yml)
 
@@ -25,14 +25,18 @@ Receive weather readings directly in Home Assistant over your local network. Thi
 
 1. Restart Home Assistant. Go to **Settings → Devices & services → Add integration** and search for **Bresser WSLink Local**. Refresh the browser if needed.
 2. Enter the station IP, Home Assistant IP, HTTP port and upload interval (12, 60 or 300 seconds). Setup reads the firmware and saves the original HA upload settings locally. If you tested with a phone, the backup may point to that phone.
-3. On the device page, press **Configure HA upload**. This writes the local webhook destination if needed and verifies all 164 bytes. The regular WSLink destination stays unchanged.
+3. On the device page, press **Save target to station**. This writes the local webhook destination if needed and verifies all 164 bytes. The regular WSLink destination stays unchanged.
 4. At the 12-second interval, allow about a minute. Check that **Last received** advances and compare temperature and humidity with the station display.
 
-Before removing the integration, press **Restore HA backup**. Deleting the entry removes the backup and leaves the station settings in place.
+Before removing the integration, press **Restore original target**. Deleting the entry removes the backup and leaves the station settings in place.
+
+## Verify the station
+
+Press **Diagnostics → Check station target** on the device page, then open the Home Assistant notification bell. The report compares the destination, enabled flag, interval and path. If your setup works, this is the only check you need after updating. [Guide to controls and results](docs/FAQ.md).
 
 ## Compatibility and updates
 
-Tested with Core 2024.12.5, simulated TCP responses and five recorded HA100 packets from a type `001B` station. End-to-end operation with physical hardware remains unverified. [See the protocol notes and troubleshooting guide](docs/README.md).
+Tested with Core 2024.12.5, simulated TCP responses and five recorded HA100 packets from a type `001B` station. A user confirmed that v0.1.3 successfully wrote the destination to a physical 001B station and received live readings in Home Assistant. Other models and firmware may differ. [See the protocol notes and troubleshooting guide](docs/README.md).
 
 English and German translations cover setup, buttons, sensors and battery states. Entity unique IDs are unchanged. **Upgrading from 0.1.0** — Update any automation that compares raw battery states. Replace `Normal` with `normal` and `Schwach` with `low`. Display labels follow your language settings.
 

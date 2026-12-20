@@ -68,3 +68,31 @@ class TestProtocol(unittest.IsolatedAsyncioTestCase):
     async def test_busy_read(self):
         with patch.object(p, "_exchange", side_effect=[p.StationError("busy"), TARGET]):
             self.assertEqual(await p.request(HOST, 0x70), TARGET)
+
+    async def test_inspection_is_read_only_and_redacts_paths(self):
+        data = dict(host=HOST, receiver="192.168.1.20", token="a"*18, port=8123,
+                    interval="12", backup=bytes(164).hex())
+        before = data.copy()
+        actual = p.target({**data, "token": "b"*18, "port": 8080})
+        with patch.object(p, "request", side_effect=[
+            bytes.fromhex("0000001b" + MAC), actual
+        ]) as request:
+            report = await p.inspect_target(data, MAC, True)
+            self.assertEqual([call.args[1] for call in request.await_args_list],
+                             [0x10, 0x70])
+        self.assertEqual(before, data)
+        self.assertIn("8080", report)
+        self.assertIn("8123", report)
+        self.assertIn("abweichend", report)
+        for secret in ("a"*18, "b"*18, "/api/webhook/", MAC):
+            self.assertNotIn(secret, report)
+
+    async def test_inspection_detects_exact_match(self):
+        data = dict(host=HOST, receiver="192.168.1.20", token="a"*18, port=8123,
+                    interval="12", backup=TARGET.hex())
+        with patch.object(p, "identity", return_value=MAC), patch.object(
+            p, "request", return_value=TARGET
+        ):
+            report = await p.inspect_target(data, MAC)
+        self.assertEqual(report.count("match"), 3)
+        self.assertIn("12 s", report)

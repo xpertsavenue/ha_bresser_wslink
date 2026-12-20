@@ -131,3 +131,39 @@ def decode(body, mac):
     if not {"t1tem", "intem", "abar", "rbar"}.intersection(values):
         raise ValueError("Missing data")
     return values
+
+
+def endpoint_summary(block):
+    """Render only IPv4 literals, never raw host or path data."""
+    try:
+        address = str(ipaddress.IPv4Address(block[4:132].split(b"\0")[0].decode("ascii")))
+    except ValueError:
+        address = "—"
+    seconds = next((s + " s" for s, code in INTERVALS.items() if code == block[1]),
+                   f"0x{block[1]:02X}")
+    return f"{address}:{int.from_bytes(block[2:4], 'big')} · {seconds}"
+
+
+async def inspect_target(data, mac, de=False):
+    """Read identity and upload target without changing the saved baseline."""
+    if await identity(data["host"]) != mac:
+        raise StationError("device_mismatch")
+    actual = await request(data["host"], 0x70)
+    desired = target(data)
+    def tr(en, german):
+        return german if de else en
+
+    def show(block):
+        state = {0: tr("off", "inaktiv"), 1: tr("on", "aktiv")}.get(block[0], "?")
+        return f"{state} · {endpoint_summary(block)}"
+
+    same = tr("match", "gleich")
+    different = tr("different", "abweichend")
+    return "\n\n".join([
+        f"**{tr('Station', 'Station')}** · {show(actual)}",
+        f"**Home Assistant** · {show(desired)}",
+        f"**{tr('Webhook path', 'Webhook-Pfad')}** · {same if actual[132:] == desired[132:] else different}",
+        f"**{tr('All 164 bytes', 'Alle 164 Byte')}** · {same if actual == desired else different}",
+        f"**{tr('Compared with initial backup', 'Vergleich mit erster Sicherung')}** · "
+        f"{same if actual.hex() == data['backup'] else different}",
+    ])

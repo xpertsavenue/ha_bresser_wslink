@@ -2,6 +2,7 @@ import secrets
 from ipaddress import IPv4Address
 import voluptuous as vol
 from homeassistant import config_entries
+from homeassistant.core import callback
 from .protocol import DOMAIN, INTERVALS, lan, identity, request, target
 
 
@@ -14,19 +15,10 @@ class Flow(config_entries.ConfigFlow, domain=DOMAIN):
     async def async_step_reconfigure(self, user_input=None):
         return await self.form("reconfigure", user_input)
 
-    async def async_step_manual(self, user_input=None):
-        entry = self._get_reconfigure_entry()
-        if user_input is not None:
-            return self.async_abort(reason="cancelled")
-        data = entry.data
-        return self.async_show_form(
-            step_id="manual", data_schema=vol.Schema({}),
-            description_placeholders={
-                "endpoint": f"{data['receiver']}:{data['port']}",
-                "seconds": data["interval"],
-                "path": "/api/webhook/" + data["token"],
-            },
-        )
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry):
+        return UploadOptions()
 
     async def async_step_review(self, user_input=None):
         entry = self._get_reconfigure_entry()
@@ -55,8 +47,6 @@ class Flow(config_entries.ConfigFlow, domain=DOMAIN):
         defaults = data or (entry.data if entry else {})
         errors = {}
         if data:
-            if entry and data.pop("manual", False):
-                return await self.async_step_manual()
             try:
                 host = lan(data["host"])
                 if host == lan(data["receiver"]):
@@ -84,9 +74,27 @@ class Flow(config_entries.ConfigFlow, domain=DOMAIN):
             except (OSError, EOFError, ValueError):
                 errors["base"] = "cannot_connect"
         return self.async_show_form(step_id=step, errors=errors, data_schema=vol.Schema({
-            **({vol.Optional("manual", default=False): bool} if entry else {}),
             vol.Required("host", default=defaults.get("host", "")): str,
             vol.Required("receiver", default=defaults.get("receiver", "")): str,
             vol.Required("port", default=defaults.get("port", 8123)): vol.All(vol.Coerce(int), vol.Range(min=1,max=65535)),
             vol.Required("interval", default=defaults.get("interval", "12")): vol.In(list(INTERVALS)),
         }))
+
+
+class UploadOptions(config_entries.OptionsFlow):
+    async def async_step_init(self, user_input=None):
+        return self.async_show_menu(step_id="init", menu_options=["manual"])
+
+    async def async_step_manual(self, user_input=None):
+        entry = self.config_entry
+        if user_input is not None:
+            return self.async_abort(reason="closed")
+        data = entry.data
+        return self.async_show_form(
+            step_id="manual", data_schema=vol.Schema({}),
+            description_placeholders={
+                "endpoint": f"{data['receiver']}:{data['port']}",
+                "seconds": data["interval"],
+                "path": "/api/webhook/" + data["token"],
+            },
+        )

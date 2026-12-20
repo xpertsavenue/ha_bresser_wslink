@@ -1,6 +1,6 @@
 # HA100 and switching from a proxy
 
-[Setup](../README.md) · [Deutsch](README.de.md)
+[Setup](../README.md) · [Deutsch](README.de.md) · [FAQ · Controls, diagnostics and troubleshooting](FAQ.md)
 
 ## Why the setting is missing in WSLink
 
@@ -27,12 +27,12 @@ Keep the proxy if you require HTTPS from the station, have an HTTPS-only endpoin
 
 1. Keep the existing service running while following the [setup guide](../README.md). Check both feeds before switching. Entity IDs and history from other integrations do not migrate automatically.
 2. Update dashboards and automations. Stop the proxy temporarily and confirm **Last received** keeps advancing. The station may still attempt regular uploads. Disable the old destination separately in WSLink if appropriate. Remove the proxy only when no other device depends on it.
-3. To roll back, press **Restore HA backup** before deleting the integration entry. This restores the HA block saved at initial setup. Backups made by Wetterprobe are separate. Re-enable any regular upload and proxy service you stopped.
+3. To roll back, press **Restore original target** before deleting the integration entry. This restores the HA block saved at initial setup. Backups made by Wetterprobe are separate. Re-enable any regular upload and proxy service you stopped.
 
 ## Troubleshooting
 
 - **No updates** — Check LAN connectivity, the HTTP port and the station IP. The webhook checks source IP, model and MAC address. NAT or a reverse proxy may change the source IP. Readings become unavailable after three missed intervals or 75 seconds, whichever is longer. The last reception timestamp remains visible.
-- **Changed address or interval** — Choose **Reconfigure** on the integration entry, save, then press **Configure HA upload** again.
+- **Changed address or interval** — Choose **Reconfigure** on the integration entry, save, then press **Save target to station** again.
 - **Verification failed** — Close WSLink and check connectivity. Retry the same action. The integration stops if another client has changed the settings unexpectedly.
 
 ## Protocol and measurement units
@@ -43,8 +43,8 @@ The receiver parses JSON regardless of the HTTP Content-Type. Wind speed (m/s), 
 
 ## Recover after a manual change
 
-Close WSLink and Wetterprobe. Open **Settings → Devices & services → Bresser WSLink Local** and choose **⋮ → Reconfigure** on the entry. Check both IP addresses, HTTP port and interval. If prompted, select **Use the current settings for comparison**. Even identical addresses can have different webhook paths. Then press **Configure HA upload** on the device page. The integration checks the station again before writing and keeps the original backup.
+Close WSLink and Wetterprobe. Open **Settings → Devices & services → Bresser WSLink Local** and choose **⋮ → Reconfigure** on the entry. Check both IP addresses, HTTP port and interval. If prompted, select **Use the current settings for comparison**. Even identical addresses can have different webhook paths. Then press **Save target to station** on the device page. The integration checks the station again before writing and keeps the original backup.
 
 ## Manual setup if verification fails
 
-Under **Reconfigure**, select **Only show saved target and private webhook path**. This read-only view ignores form edits. Keep the path private. In Wetterprobe, load the HA settings, enter the saved IP, port, path and interval, enable HA upload and save. Leave the phone test receiver off. Check **Last received** in Home Assistant. Before changing the target again, review the external change as described above.
+On the integration entry, select **Configure → Show private webhook path**. This view only displays the target saved in Home Assistant. Keep the path private. In Wetterprobe, load the HA settings, enter the saved IP, port, path and interval, enable HA upload and save. Leave the phone test receiver off. Check **Last received** in Home Assistant. Before changing the target again, review the external change as described above.

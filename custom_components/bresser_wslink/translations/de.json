@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Bresser WSLink Local",
-        "description": "Private IPv4-Adressen angeben. Nach dem Speichern auf der Geräteseite „HA-Upload einrichten“ drücken. Die ursprüngliche HA-Konfiguration wird beim ersten Einrichten gesichert.",
+        "description": "Private IPv4-Adressen angeben. Nach dem Speichern auf der Geräteseite „Ziel auf Station speichern“ drücken. Die ursprüngliche HA-Konfiguration wird beim ersten Einrichten gesichert.",
         "data": {
           "host": "Station",
           "receiver": "Home Assistant IPv4",
@@ -13,25 +13,20 @@
       },
       "reconfigure": {
         "title": "Bresser WSLink Local",
-        "description": "Private IPv4-Adressen angeben. Nach dem Speichern auf der Geräteseite „HA-Upload einrichten“ drücken. Die ursprüngliche HA-Konfiguration wird beim ersten Einrichten gesichert.",
+        "description": "Private IPv4-Adressen angeben. Nach dem Speichern auf der Geräteseite „Ziel auf Station speichern“ drücken. Die ursprüngliche HA-Konfiguration wird beim ersten Einrichten gesichert.",
         "data": {
           "host": "Station",
           "receiver": "Home Assistant IPv4",
           "port": "HTTP-Port",
-          "interval": "Intervall in Sekunden",
-          "manual": "Nur gespeichertes Ziel und privaten Webhook-Pfad anzeigen"
+          "interval": "Intervall in Sekunden"
         }
       },
       "review": {
         "title": "Externe Änderung prüfen",
-        "description": "Stationsziel **{actual}**. Gewünschtes Ziel **{desired}**. Bei gleicher Adresse können Pfad oder Intervall abweichen. Die ursprüngliche Sicherung bleibt erhalten. Erst „HA-Upload einrichten“ auf der Geräteseite schreibt das Ziel.",
+        "description": "Stationsziel **{actual}**. Gewünschtes Ziel **{desired}**. Bei gleicher Adresse können Pfad oder Intervall abweichen. Die ursprüngliche Sicherung bleibt erhalten. Erst „Ziel auf Station speichern“ auf der Geräteseite schreibt das Ziel.",
         "data": {
           "accept": "Aktuelle Einstellungen als Vergleich übernehmen"
         }
-      },
-      "manual": {
-        "title": "Manuelle Einrichtung",
-        "description": "Gespeichertes Home-Assistant-Ziel **{endpoint}** · {seconds} s. Änderungen am Formular werden ignoriert. In Wetterprobe den HA-Upload aktivieren und diesen privaten Pfad exakt übernehmen. Keine Screenshots teilen.\\n\\n`{path}`"
       }
     },
     "error": {
@@ -39,7 +34,7 @@
     },
     "abort": {
       "already_configured": "Station bereits eingerichtet",
-      "reconfigure_successful": "Gespeichert. HA-Upload erneut einrichten.",
+      "reconfigure_successful": "Gespeichert. „Ziel auf Station speichern“ drücken.",
       "unique_id_mismatch": "Andere Station",
       "cancelled": "Abgebrochen. Einstellungen unverändert."
     }
@@ -132,16 +127,19 @@
     },
     "button": {
       "configure": {
-        "name": "HA-Upload einrichten"
+        "name": "Ziel auf Station speichern"
       },
       "restore": {
-        "name": "HA-Sicherung wiederherstellen"
+        "name": "Ursprüngliches Ziel wiederherstellen"
+      },
+      "inspect": {
+        "name": "Stationsziel prüfen"
       }
     }
   },
   "exceptions": {
     "external_change": {
-      "message": "Stationsziel extern geändert. Unter „Neu konfigurieren“ das Ziel prüfen und übernehmen. Danach „HA-Upload einrichten“ drücken."
+      "message": "Stationsziel extern geändert. Unter „Neu konfigurieren“ das Ziel prüfen und übernehmen. Danach „Ziel auf Station speichern“ drücken."
     },
     "connection": {
       "message": "Verbindung zur Station unterbrochen. WSLink schließen, TCP-Port 9000 prüfen und zur Kontrolle erneut versuchen."
@@ -160,6 +158,23 @@
     },
     "busy": {
       "message": "Station belegt. WSLink und Wetterprobe schließen und später erneut versuchen."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Manuelle Einrichtung",
+        "menu_options": {
+          "manual": "Privaten Webhook-Pfad anzeigen"
+        }
+      },
+      "manual": {
+        "title": "Privates Upload-Ziel",
+        "description": "In Home Assistant gespeichert · **{endpoint}** · {seconds} s. Pfad geheim halten. Für einen Live-Vergleich auf der Geräteseite „Stationsziel prüfen“ drücken.\n\n`{path}`"
+      }
+    },
+    "abort": {
+      "closed": "Ohne Änderungen geschlossen."
     }
   }
 }

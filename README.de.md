@@ -1,6 +1,6 @@
 # Bresser WSLink Local
 
-[English](README.md) · [Technik und Umstieg](docs/README.de.md)
+[English](README.md) · [Technik und Umstieg](docs/README.de.md) · [FAQ · Schaltflächen, Diagnose und Fehlerbehebung](docs/FAQ.de.md)
 
 [![Validate](https://github.com/xpertsavenue/ha_bresser_wslink/actions/workflows/validate.yml/badge.svg)](https://github.com/xpertsavenue/ha_bresser_wslink/actions/workflows/validate.yml)
 
@@ -16,7 +16,7 @@ Die Integration nutzt eine bislang undokumentierte Funktion. WSLink 2.1.25 für 
 
 ## Kompatibilität
 
-Lokale Custom Integration für Home Assistant ab 2024.12. Getestet mit Core 2024.12.5, simulierten TCP-Antworten und fünf aufgezeichneten HA100-Paketen eines Geräts vom Typ 001B. Der vollständige Betrieb dieser Integration mit einer realen Station wurde noch nicht verifiziert.
+Lokale Custom Integration für Home Assistant ab 2024.12. Getestet mit Core 2024.12.5, simulierten TCP-Antworten und fünf aufgezeichneten HA100-Paketen eines Geräts vom Typ 001B. Für v0.1.3 hat ein Nutzer mit einer realen Station vom Typ 001B bestätigt, dass die Integration das Ziel schreibt und Home Assistant Wetterdaten empfängt. Andere Modelle und Firmwarestände können abweichen.
 
 ## Voraussetzungen
 
@@ -30,8 +30,12 @@ Lokale Custom Integration für Home Assistant ab 2024.12. Getestet mit Core 2024
 2. Home Assistant neu starten. Unter Einstellungen → Geräte & Dienste → Integration hinzufügen nach Bresser WSLink Local suchen. Bei Bedarf Browser neu laden.
 3. Stations-IP, LAN-IP von Home Assistant, dessen HTTP-Port (meist 8123) und Intervall in Sekunden eingeben. Die Empfänger-IP muss von der Station aus erreichbar sein. Bei HA OS die Adresse des HA-Rechners verwenden. Der Port des Handytests gehört nicht hierher.
 4. Die Einrichtung liest Geräteinfo, Firmware und die bisherigen 164 Byte HA-Konfiguration. Der Eintrag speichert diese Sicherung lokal. Das kann noch das Ziel des Handytests sein. Die Sicherung aus Wetterprobe wird nicht importiert.
-5. Auf der Geräteseite unter Konfiguration einmal „HA-Upload einrichten“ drücken. Die Integration erzeugt den lokalen Webhook-Pfad selbst. Sie schreibt nur bei Bedarf den HA-Block und vergleicht nach dem Schreiben alle 164 Byte. Der reguläre WSLink-Upload bleibt unverändert.
+5. Auf der Geräteseite unter Konfiguration einmal „Ziel auf Station speichern“ drücken. Die Integration erzeugt den lokalen Webhook-Pfad selbst. Sie schreibt nur bei Bedarf den HA-Block und vergleicht nach dem Schreiben alle 164 Byte. Der reguläre WSLink-Upload bleibt unverändert.
 6. Bei 12 Sekunden Intervall etwa eine Minute warten. „Letzter Empfang“ muss regelmäßig fortschreiten. Temperatur und Feuchte mit der Anzeige vergleichen. Die Zustände werden nach drei ausgebliebenen Intervallen, frühestens nach 75 Sekunden, als nicht verfügbar markiert. Der letzte Zeitstempel bleibt sichtbar.
+
+## Stationsziel prüfen
+
+Unter **Diagnose → Stationsziel prüfen** liest Home Assistant die Station aus. Öffne anschließend die Glocke in Home Assistant. Die Benachrichtigung vergleicht Ziel, Aktivierung, Intervall und Pfad. Bei einem funktionierenden System genügt diese Prüfung nach dem Update. [Alle Schaltflächen und Ergebnisse erklärt](docs/FAQ.de.md).
 
 ## Sprache und Updates
 

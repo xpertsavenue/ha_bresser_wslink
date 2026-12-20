@@ -1,6 +1,6 @@
 # HA100 und der Wechsel vom Proxy
 
-[Einrichtung](../README.de.md) · [English](README.md)
+[Einrichtung](../README.de.md) · [English](README.md) · [FAQ · Schaltflächen, Diagnose und Fehlerbehebung](FAQ.de.md)
 
 ## Warum zeigt WSLink die Home-Assistant-Funktion nicht an?
 
@@ -27,9 +27,9 @@ Das [WSLink-Proxy-Add-on](https://github.com/schizza/wslink-addon) nimmt HTTPS-A
 
 Vor dem Abschalten des Add-ons die neuen Entitäten in Dashboards und Automationen zuweisen. Alte IDs und Historien werden nicht automatisch übernommen. Bei erfolgreichem Test das Add-on zunächst nur stoppen und den Empfang erneut prüfen. Die Station kann weiterhin Uploads zum alten Ziel versuchen. Das reguläre Ziel bei Bedarf separat in WSLink abschalten. Nur dann den alten Dienst entfernen, wenn keine weiteren Geräte ihn benötigen.
 
-Für einen anderen Port, ein anderes Intervall oder eine neue IP im Menü des Integrationseintrags „Neu konfigurieren“ wählen und danach erneut „HA-Upload einrichten“ drücken. Bei Fehlern zunächst die Verbindung prüfen und die gleiche Aktion erneut ausführen. Eine inzwischen extern geänderte Konfiguration wird nicht ungefragt überschrieben.
+Für einen anderen Port, ein anderes Intervall oder eine neue IP im Menü des Integrationseintrags „Neu konfigurieren“ wählen und danach erneut „Ziel auf Station speichern“ drücken. Bei Fehlern zunächst die Verbindung prüfen und die gleiche Aktion erneut ausführen. Eine inzwischen extern geänderte Konfiguration wird nicht ungefragt überschrieben.
 
-Vor dem Löschen des Eintrags „HA-Sicherung wiederherstellen“ drücken. Dies stellt das HA-Ziel vom Zeitpunkt der ersten Einrichtung wieder her. Löschen allein ändert die Station nicht und entfernt die lokale Sicherung. Ein separat abgeschaltetes reguläres Upload-Ziel und das Proxy-Add-on gegebenenfalls wieder aktivieren.
+Vor dem Löschen des Eintrags „Ursprüngliches Ziel wiederherstellen“ drücken. Dies stellt das HA-Ziel vom Zeitpunkt der ersten Einrichtung wieder her. Löschen allein ändert die Station nicht und entfernt die lokale Sicherung. Ein separat abgeschaltetes reguläres Upload-Ziel und das Proxy-Add-on gegebenenfalls wieder aktivieren.
 
 ## Technik
 
@@ -39,8 +39,8 @@ Der Webhook liest HTTP-POST-Daten als JSON unabhängig vom Content-Type. Nur der
 
 ## Ziel nach einer manuellen Änderung übernehmen
 
-WSLink und Wetterprobe schließen. In **Einstellungen → Geräte & Dienste → Bresser WSLink Local** am Eintrag **⋮ → Neu konfigurieren** wählen. Stations-IP, Home-Assistant-IP, HTTP-Port und Intervall prüfen. Bei einer Abweichung **Aktuelle Einstellungen als Vergleich übernehmen** bestätigen. Auch bei gleicher IP kann der Webhook-Pfad abweichen. Dann auf der Geräteseite **HA-Upload einrichten** drücken. Die Integration liest vor dem Schreiben nochmals den aktuellen Stand. Die erste Sicherung bleibt erhalten.
+WSLink und Wetterprobe schließen. In **Einstellungen → Geräte & Dienste → Bresser WSLink Local** am Eintrag **⋮ → Neu konfigurieren** wählen. Stations-IP, Home-Assistant-IP, HTTP-Port und Intervall prüfen. Bei einer Abweichung **Aktuelle Einstellungen als Vergleich übernehmen** bestätigen. Auch bei gleicher IP kann der Webhook-Pfad abweichen. Dann auf der Geräteseite **Ziel auf Station speichern** drücken. Die Integration liest vor dem Schreiben nochmals den aktuellen Stand. Die erste Sicherung bleibt erhalten.
 
 ## Manuelles Ziel bei abweichenden Werten
 
-Unter **Neu konfigurieren** die Option **Nur gespeichertes Ziel und privaten Webhook-Pfad anzeigen** wählen. Die Ansicht zeigt die gespeicherten Werte, ignoriert Formulareingaben und schreibt nichts. Den Pfad vertraulich behandeln. In Wetterprobe **HA-Konfiguration laden**, dann IP, Port, Pfad und Intervall aus Home Assistant übernehmen, HA-Upload aktivieren und speichern. Den Testempfänger ausgeschaltet lassen. Anschließend den Empfang in Home Assistant prüfen. Bei späteren Änderungen zuerst den aktuellen Stand wie oben beschrieben übernehmen.
+Am Integrationseintrag **Konfigurieren → Privaten Webhook-Pfad anzeigen** wählen. Die Ansicht zeigt nur die in Home Assistant gespeicherten Werte. Den Pfad vertraulich behandeln. In Wetterprobe **HA-Konfiguration laden**, dann IP, Port, Pfad und Intervall aus Home Assistant übernehmen, HA-Upload aktivieren und speichern. Den Testempfänger ausgeschaltet lassen. Anschließend den Empfang in Home Assistant prüfen. Bei späteren Änderungen zuerst den aktuellen Stand wie oben beschrieben übernehmen.
