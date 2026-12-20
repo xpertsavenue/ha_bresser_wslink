@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>Bresser WSLink Local</title>
+  <rect width="256" height="256" rx="48" fill="#1C2333"/>
+  <g fill="#FFC53D">
+    <circle cx="128" cy="51" r="13"/>
+    <path stroke="#FFC53D" stroke-width="6" stroke-linecap="round"
+          d="M128 22v10m0 38v10M99 51h10m38 0h10M107 30l8 8m26 26 8 8m0-42-8 8m-26 26-8 8"/>
+  </g>
+  <g fill="#FAF6EE">
+    <path stroke="#FAF6EE" stroke-width="5" d="M64 65v53M34 99l30-8 30 8"/>
+    <circle cx="64" cy="91" r="7"/>
+    <circle cx="64" cy="66" r="13"/>
+    <circle cx="34" cy="99" r="13"/>
+    <circle cx="94" cy="99" r="13"/>
+    <path stroke="#1C2333" stroke-width="3" d="M50 66h28M20 99h28m32 0h28"/>
+    <rect x="51" y="116" width="26" height="8" rx="4"/>
+    <rect x="162" y="69" width="70" height="11" rx="5.5"/>
+    <path d="M168 85h58l-20 35h-18zM191 120h12v10h-12z"/>
+    <rect x="34" y="127" width="188" height="14" rx="7"/>
+    <rect x="117" y="121" width="22" height="26" rx="5"/>
+    <path d="M121 146h14v10h-14zM121 224h14v16h-14z"/>
+  </g>
+  <path fill="#2FB39A" stroke="#2FB39A" stroke-width="3" stroke-linejoin="round"
+        d="M92 161h72l12 14H80zM88 183h80l12 14H76zM92 205h72l12 14H80z"/>
+</svg>
