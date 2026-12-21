@@ -49,7 +49,9 @@ class Weather(SensorEntity):
         if key in ("inbat", "t1bat"):
             self._attr_device_class = "enum"
             self._attr_options = ["normal", "low"]
-        if key not in ("received", "inbat", "t1bat", "t1wdir") and self._attr_device_class != "precipitation":
+        if key in ("t1raindy", "t1rainwy", "t1rainmth", "t1rainyr"):
+            self._attr_state_class = "total_increasing"
+        elif key not in ("received", "inbat", "t1bat", "t1wdir"):
             self._attr_state_class = "measurement"
 
     async def async_added_to_hass(self):
