@@ -176,5 +176,22 @@
     "abort": {
       "closed": "Ohne Änderungen geschlossen."
     }
+  },
+  "services": {
+    "set_precipitation_total": {
+      "name": "Niederschlagssumme setzen",
+      "description": "Setzt den aktuellen Gesamtstand in Home Assistant. month = Monat, year = Jahr. Ändert weder Station noch Verlauf.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Wetterstation"
+        },
+        "period": {
+          "name": "Zeitraum"
+        },
+        "total_mm": {
+          "name": "Gesamtmenge in mm"
+        }
+      }
+    }
   }
 }

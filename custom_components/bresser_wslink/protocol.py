@@ -123,7 +123,7 @@ def decode(body, mac):
         raise ValueError("Device")
     values = {}
     for key, raw in obj.items():
-        if isinstance(raw, (int, float, str)):
+        if isinstance(raw, (int, float, str)) and not isinstance(raw, bool):
             with suppress(ValueError, OverflowError):
                 number = float(raw)
                 if math.isfinite(number):

@@ -59,3 +59,11 @@ Only for manual setup. Use **Configure** to view the private destination separat
 The integration entry stores the original 164-byte HA target. It may be empty, disabled or point to a phone used for testing. Restoration leaves Wi-Fi, calibration, AWEKAS and the regular WSLink server unchanged. Home Assistant may stop receiving data.
 
 Before removal, press **Restore original target** if needed, then check the comparison with the initial backup. Deleting the entry removes the backup and webhook while leaving the station unchanged. Restart any previous proxy separately if needed.
+
+## How do monthly and yearly totals survive a power outage?
+
+The first upload seeds each counter from the station. Home Assistant saves the raw reading and local total per station. Two consecutive readings below the last confirmed reading indicate a reset. For example, 124.6 → 0 → 3 mm gives 127.6 mm locally. Each new calendar month or year starts from its own station reading in Home Assistant local time. Keep station time aligned. An unchanged positive reading may briefly be unavailable during the first five minutes of a new period.
+
+To recover an earlier loss, wait for live readings. Open **Developer tools → Actions → Set precipitation total** (`bresser_wslink.set_precipitation_total`). Select the station and `month` or `year`. Enter the full current total in mm including any rain since the outage. Repeat separately for the other period if needed.
+
+This only changes the local current total. It leaves the station and historical records untouched. Statistics may interpret corrections as rainfall or a reset. Restarting keeps counters, removing the entry deletes them. Missing measurements and resets with no visible decrease cannot be recovered automatically. Repeated erroneous low readings can mimic resets.

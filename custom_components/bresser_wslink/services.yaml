@@ -1,0 +1,23 @@
+set_precipitation_total:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: bresser_wslink
+    period:
+      required: true
+      selector:
+        select:
+          options:
+            - month
+            - year
+    total_mm:
+      required: true
+      selector:
+        number:
+          min: 0
+          max: 100000
+          step: 0.01
+          mode: box
+          unit_of_measurement: mm

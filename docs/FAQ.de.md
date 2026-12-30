@@ -59,3 +59,17 @@ Nur wenn du die Station manuell einrichtest. In **Konfigurieren** kannst du das 
 Die Sicherung gehört zum Integrationseintrag und enthält nur die ursprünglichen 164 Byte des HA-Ziels. Das kann ein leeres Ziel, ein deaktivierter Upload oder ein früherer Handytest sein. Die Wiederherstellung ist kein Werksreset. Sie verändert weder WLAN noch Kalibrierung, AWEKAS oder den regulären WSLink-Server. Der Empfang in Home Assistant kann dadurch enden.
 
 Vor dem Entfernen bei Bedarf **Ursprüngliches Ziel wiederherstellen** drücken und den Vergleich mit der Sicherung prüfen. Das Löschen des Eintrags entfernt die Sicherung und den Webhook, lässt aber die Station unverändert. Ein früheres Proxy-Add-on musst du gegebenenfalls separat starten.
+
+## Wie bleiben Monat und Jahr nach einem Stromausfall erhalten?
+
+„Regen Monat“ und „Regen Jahr“ starten beim ersten Empfang mit dem jeweiligen Stationswert. Home Assistant speichert pro Station den letzten Rohwert und die lokale Summe. Zwei aufeinanderfolgende Werte unter dem letzten bestätigten Stand gelten als Reset. Bei 124,6 → 0 → 3 mm zeigt Home Assistant deshalb 127,6 mm. Am Monats- bzw. Jahreswechsel gilt wieder der neue Stationswert (Zeitzone von Home Assistant). Ein unveränderter positiver Stand kann in den ersten fünf Minuten des neuen Zeitraums kurz als nicht verfügbar erscheinen. Stelle die Stationsuhr passend ein.
+
+**Bereits fehlende Mengen ergänzen**
+
+1. Warte auf aktuelle Daten. Öffne in Home Assistant **Entwicklerwerkzeuge → Aktionen → Bresser WSLink Local → Niederschlagssumme setzen** (`bresser_wslink.set_precipitation_total`).
+2. Wähle die Station und `month` (Monat) oder `year` (Jahr).
+3. Gib den vollständigen heutigen Gesamtstand des gewählten Zeitraums in mm ein, einschließlich Regen seit dem Ausfall. Führe die Aktion bei Bedarf für den zweiten Zeitraum separat aus.
+
+Die Aktion ändert nur den aktuellen lokalen Stand. Sie schreibt weder auf die Station noch rückwirkend in die Statistik. Home Assistant kann Korrekturen als Zuwachs oder Zählerreset verbuchen. Beim Entfernen des Integrationseintrags werden die lokalen Zähler gelöscht. Ein Neustart erhält sie.
+
+Fehlende Messungen, ein bereits vor Installation verlorener Stand oder ein Reset ohne sichtbaren Rückgang lassen sich nicht rekonstruieren. Mehrere fehlerhafte niedrige Meldungen können einen Reset vortäuschen. Prüfe dann den Gesamtstand.

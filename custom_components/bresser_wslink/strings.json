@@ -176,5 +176,22 @@
     "abort": {
       "closed": "Closed without changes."
     }
+  },
+  "services": {
+    "set_precipitation_total": {
+      "name": "Set precipitation total",
+      "description": "Set the current total in Home Assistant. Does not change the station or historical records.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Weather station"
+        },
+        "period": {
+          "name": "Period"
+        },
+        "total_mm": {
+          "name": "Total in mm"
+        }
+      }
+    }
   }
 }
